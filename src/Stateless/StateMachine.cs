@@ -750,11 +750,14 @@ namespace Stateless
         /// <summary>
         /// A human-readable representation of the state machine.
         /// </summary>
-        /// <returns>A description of the current state and permitted triggers.</returns>
+        /// <returns>
+        /// A description of the current state and permitted triggers. If determining the permitted triggers
+        /// requires asynchronous evaluation, the description indicates that instead of blocking.
+        /// </returns>
         public override string ToString()
         {
             var permittedTriggers = CurrentRepresentation.RequiresAsyncPermittedTriggersEvaluation
-                ? string.Join(", ", Task.Run(() => GetPermittedTriggersAsync()).GetAwaiter().GetResult().Select(t => t.ToString()).ToArray())
+                ? "<requires asynchronous evaluation>"
                 : string.Join(", ", GetPermittedTriggers().Select(t => t.ToString()).ToArray());
 
             return string.Format(

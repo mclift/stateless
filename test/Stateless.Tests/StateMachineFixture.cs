@@ -1526,16 +1526,24 @@ namespace Stateless.Tests
         }
 
         [Fact]
-        public void ToString_WhenAsyncGuardsArePresent_DoesNotThrow()
+        public void ToString_WhenAsyncGuardsArePresent_DoesNotEvaluateThem()
         {
             var sm = new StateMachine<State, Trigger>(State.A);
+            var guardWasEvaluated = false;
 
             sm.Configure(State.A)
-                .PermitIfAsync(Trigger.X, State.B, async () => await Task.FromResult(true));
+                .PermitIfAsync(Trigger.X, State.B, () =>
+                {
+                    guardWasEvaluated = true;
+                    return Task.FromResult(true);
+                });
 
             var description = sm.ToString();
 
-            Assert.Equal("StateMachine { State = A, PermittedTriggers = { X }}", description);
+            Assert.False(guardWasEvaluated);
+            Assert.Equal(
+                "StateMachine { State = A, PermittedTriggers = { <requires asynchronous evaluation> }}",
+                description);
         }
 
         [Fact]
